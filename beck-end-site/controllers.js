@@ -120,12 +120,21 @@ async function enviarEmail({ para, assunto, html }) {
         })
     });
 
+    const corpo = await resposta.text();
+
     if (!resposta.ok) {
-        console.log('Erro ao enviar e-mail:', resposta.status, await resposta.text());
+        console.log('Erro ao enviar e-mail:', resposta.status, corpo);
         return false;
     }
 
+    console.log('E-mail aceito pelo Brevo:', resposta.status, corpo);
     return true;
+}
+
+// mostra só o começo do e-mail nos logs (ex.: ma***@gmail.com)
+function mascararEmail(email) {
+    const [usuario, dominio] = String(email).split('@');
+    return (usuario || '').slice(0, 2) + '***@' + (dominio || '');
 }
 
 function urlDoSite(req) {
@@ -162,6 +171,8 @@ exports.recuperarSenha = async (req, res) => {
             [email]
         );
 
+        console.log('Recuperação de senha pedida para', mascararEmail(email), '- conta encontrada:', resultado.rows.length > 0);
+
         if (resultado.rows.length > 0) {
             const usuario = resultado.rows[0];
 
@@ -186,6 +197,8 @@ exports.recuperarSenha = async (req, res) => {
                 // só para testes locais, sem serviço de e-mail
                 console.log('Link de redefinição (modo teste):', link);
             }
+
+            console.log('Token criado, enviando e-mail para', mascararEmail(email));
 
             const primeiroNome = String(usuario.nome || '').split(' ')[0] || 'tudo bem';
 
