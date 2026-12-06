@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>HealthMatch | Nova senha</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <script>
+        /* Endereço da API: local (Live Server / arquivo) usa localhost:3000; no Render usa o mesmo domínio */
+        var API_URL = (location.protocol === "file:" ||
+            ((location.hostname === "localhost" || location.hostname === "127.0.0.1") && location.port !== "3000"))
+            ? "http://localhost:3000" : "";
+    </script>
+
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --verde: #0f4d3a;
+            --verde-escuro: #0a3a2c;
+            --verde-fundo: #03281e;
+            --menta: #d9eedf;
+            --creme: #faf7ef;
+            --creme-claro: #fefdf9;
+            --laranja: #e2844c;
+            --pessego: #fde6d3;
+            --texto: #10261f;
+            --suave: #5b6b64;
+            --borda: #e4ddd0;
+            --serif: "Fraunces", Georgia, "Times New Roman", serif;
+            --sans: "Figtree", "Segoe UI", Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: var(--sans);
+            margin: 0;
+            color: var(--texto);
+            background: var(--creme);
+        }
+
+        .icone { width: 1em; height: 1em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        .hidden { display: none !important; }
+
+        /* ---------- LAYOUT EM DUAS COLUNAS ---------- */
+        .pagina {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        /* ---------- LADO ESQUERDO ---------- */
+        .lado-imagem {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 36px 44px;
+            color: #fff;
+            overflow: hidden;
+            background:
+                linear-gradient(180deg, rgba(3,40,30,0.55) 0%, rgba(3,40,30,0.80) 55%, rgba(3,40,30,0.96) 100%),
+                linear-gradient(rgba(10,58,44,0.55), rgba(10,58,44,0.55)),
+                url("familialoveble.jpg") center / cover no-repeat,
+                var(--verde-fundo);
+        }
+
+        .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; align-self: flex-start; }
+        .logo-icone {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: var(--creme); color: var(--verde);
+            display: flex; align-items: center; justify-content: center; font-size: 22px;
+        }
+        .logo-texto { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; color: var(--creme); }
+        .logo-texto span { color: var(--laranja); }
+
+        .lado-imagem h1 {
+            font-family: var(--serif);
+            font-weight: 500;
+            font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+            line-height: 1.1;
+            letter-spacing: -0.015em;
+            margin: 0 0 18px;
+            color: var(--creme);
+            max-width: 480px;
+        }
+        .lado-imagem h1 em { color: var(--laranja); font-style: italic; }
+
+        .lado-imagem p {
+            margin: 0 0 22px;
+            font-size: 1.02rem;
+            line-height: 1.55;
+            color: rgba(250,247,239,0.82);
+            max-width: 400px;
+        }
+
+        .selo {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 16px; border-radius: 999px;
+            background: rgba(255,255,255,0.10);
+            font-size: 0.88rem; color: rgba(250,247,239,0.92);
+        }
+        .selo .icone { color: var(--laranja); font-size: 16px; }
+
+        /* ---------- LADO DIREITO ---------- */
+        .lado-form {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 32px;
+            background:
+                radial-gradient(ellipse at top left, var(--menta) 0%, rgba(217,238,223,0) 45%),
+                radial-gradient(ellipse at top right, var(--pessego) 0%, rgba(253,230,211,0) 40%),
+                var(--creme);
+        }
+
+        .form-wrap { width: 100%; max-width: 448px; }
+
+        .voltar {
+            display: inline-flex; align-items: center; gap: 8px;
+            color: var(--suave); text-decoration: none; font-size: 0.9rem;
+            margin-bottom: 26px;
+        }
+        .voltar:hover { color: var(--verde); }
+
+        /* ABAS */
+        .abas {
+            display: grid; grid-template-columns: 1fr 1fr;
+            padding: 4px; margin-bottom: 30px;
+            background: var(--creme-claro);
+            border: 1px solid var(--borda);
+            border-radius: 999px;
+        }
+        .abas button {
+            width: auto; margin: 0; padding: 12px 0;
+            border: none; border-radius: 999px; background: transparent;
+            font-family: var(--sans); font-size: 0.92rem; font-weight: 600;
+            color: var(--suave); cursor: pointer; box-shadow: none;
+            transition: background .2s, color .2s;
+        }
+        .abas button.ativa {
+            background: var(--verde); color: #fff;
+            box-shadow: 0 4px 12px rgba(15,77,58,0.25);
+        }
+        .abas button:not(.ativa):hover { background: transparent; color: var(--verde); }
+
+        h2 {
+            font-family: var(--serif);
+            font-weight: 500;
+            font-size: 2.3rem;
+            line-height: 1.1;
+            letter-spacing: -0.015em;
+            margin: 0 0 8px;
+            color: var(--texto);
+            text-align: left;
+        }
+        .subtitulo { margin: 0 0 26px; color: var(--suave); font-size: 0.98rem; }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--texto);
+        }
+
+        .linha-label { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; }
+        .linha-label label { margin-top: 0; }
+        .linha-label a { color: var(--verde); font-size: 0.88rem; font-weight: 500; text-decoration: none; cursor: pointer; }
+        .linha-label a:hover { text-decoration: underline; }
+
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            margin-top: 6px;
+            padding: 14px 18px;
+            border: 1px solid var(--borda);
+            border-radius: 999px;
+            background: var(--creme-claro);
+            font-family: var(--sans);
+            font-size: 0.95rem;
+            color: var(--texto);
+            box-shadow: 0 2px 6px rgba(16,38,31,0.06);
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input::placeholder { color: #8a9690; }
+        input:focus {
+            outline: none;
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3px rgba(15,77,58,0.15);
+        }
+
+        .duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        .btn-principal {
+            width: 100%;
+            margin-top: 24px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 999px;
+            background: var(--verde);
+            color: #fff;
+            font-family: var(--sans);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 22px rgba(15,77,58,0.28);
+            transition: background .2s, transform .15s;
+        }
+        .btn-principal:hover { background: var(--verde-escuro); transform: translateY(-1px); }
+
+        .toggle { text-align: center; margin-top: 18px; font-size: 0.9rem; color: var(--suave); }
+        .toggle a { color: var(--verde); cursor: pointer; text-decoration: none; font-weight: 700; }
+        .toggle a:hover { text-decoration: underline; }
+
+        /* ACEITE LGPD */
+        .lgpd {
+            margin-top: 20px;
+            padding: 16px 18px;
+            background: var(--creme-claro);
+            border: 1px solid var(--borda);
+            border-radius: 18px;
+        }
+        .lgpd label {
+            display: flex; align-items: flex-start; gap: 12px;
+            margin: 0; font-size: 0.86rem; font-weight: 400; line-height: 1.5; color: var(--suave);
+            cursor: pointer;
+        }
+        .lgpd .texto { display: block; }
+        .lgpd input[type="checkbox"] {
+            appearance: none; -webkit-appearance: none;
+            width: 20px; height: 20px; margin: 2px 0 0; flex: none;
+            border: 1.5px solid var(--verde); border-radius: 50%;
+            background: var(--creme-claro); cursor: pointer;
+            display: grid; place-content: center;
+        }
+        .lgpd input[type="checkbox"]::after {
+            content: ""; width: 10px; height: 10px; border-radius: 50%;
+            background: var(--verde); transform: scale(0); transition: transform .15s;
+        }
+        .lgpd input[type="checkbox"]:checked::after { transform: scale(1); }
+        .lgpd a { color: var(--verde); font-weight: 700; cursor: pointer; text-decoration: none; }
+        .lgpd a:hover { text-decoration: underline; }
+
+        /* ---------- MODAL ---------- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(3,40,30,0.65);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-content {
+            background: var(--creme-claro);
+            width: 100%;
+            max-width: 600px;
+            max-height: 82vh;
+            overflow-y: auto;
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+        }
+        .modal-content h2 { font-size: 1.7rem; margin-top: 0; }
+        .modal-content h3 { font-family: var(--serif); font-weight: 500; font-size: 1.1rem; color: var(--verde); margin: 22px 0 6px; }
+        .modal-content p { font-size: 0.92rem; line-height: 1.65; color: #3d4d46; margin: 0; }
+        .fechar { float: right; font-size: 28px; line-height: 1; cursor: pointer; color: var(--suave); }
+        .fechar:hover { color: var(--texto); }
+
+        /* ---------- RESPONSIVO ---------- */
+        @media (max-width: 900px) {
+            .pagina { grid-template-columns: 1fr; }
+            .lado-imagem {
+                position: relative; height: auto; min-height: 0;
+                padding: 24px 24px 28px; gap: 22px;
+            }
+            .lado-imagem h1 { font-size: 1.9rem; margin-bottom: 10px; }
+            .lado-imagem p, .selo { display: none; }
+            .lado-form { padding: 28px 20px 40px; align-items: flex-start; }
+            h2 { font-size: 2rem; }
+        }
+
+        @media (max-width: 420px) {
+            .duas-colunas { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="pagina">
+
+    <!-- LADO ESQUERDO -->
+    <aside class="lado-imagem">
+        <a class="logo" href="home.html">
+            <span class="logo-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg></span>
+            <span class="logo-texto">Health<span>Match</span></span>
+        </a>
+
+        <div>
+            <h1>Cuidar da saúde começa por <em>escolher bem.</em></h1>
+            <p>Compare planos de saúde e encontre o que cabe no seu orçamento.</p>
+            <span class="selo"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Seus dados protegidos conforme a LGPD</span>
+        </div>
+    </aside>
+
+    <!-- LADO DIREITO -->
+    <main class="lado-form">
+        <div class="form-wrap">
+
+            <a class="voltar" href="index.html"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Voltar ao login</a>
+
+            <div id="formNova">
+                <h2>Criar nova senha</h2>
+                <p class="subtitulo">Escolha uma nova senha para a sua conta HealthMatch.</p>
+
+                <label for="novaSenha">Nova senha</label>
+                <input type="password" id="novaSenha" placeholder="Mínimo de 6 caracteres">
+
+                <label for="confirmarNovaSenha">Confirmar nova senha</label>
+                <input type="password" id="confirmarNovaSenha" placeholder="Repita a nova senha">
+
+                <button type="button" class="btn-principal" id="btnSalvar" onclick="redefinirSenha()">Salvar nova senha</button>
+
+                <div class="toggle">
+                    Lembrou sua senha?
+                    <a href="index.html">Voltar para o login</a>
+                </div>
+            </div>
+
+            <div id="linkInvalido" class="hidden">
+                <h2>Link inválido</h2>
+                <p class="subtitulo">Este link de redefinição não é válido ou já expirou. Peça um novo na tela de login, em "Esqueci minha senha".</p>
+                <a class="btn-principal" href="index.html" style="display:block;text-align:center;text-decoration:none;box-sizing:border-box">Ir para o login</a>
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+<script>
+    var token = new URLSearchParams(window.location.search).get("token");
+
+    if (!token) {
+        document.getElementById("formNova").classList.add("hidden");
+        document.getElementById("linkInvalido").classList.remove("hidden");
+    }
+
+    async function redefinirSenha() {
+        var senha = document.getElementById("novaSenha").value;
+        var confirmar = document.getElementById("confirmarNovaSenha").value;
+
+        if (!senha || !confirmar) {
+            alert("Preencha os dois campos.");
+            return;
+        }
+
+        if (senha.length < 6) {
+            alert("A senha deve ter pelo menos 6 caracteres.");
+            return;
+        }
+
+        if (senha !== confirmar) {
+            alert("As senhas não coincidem.");
+            return;
+        }
+
+        var botao = document.getElementById("btnSalvar");
+        botao.disabled = true;
+
+        try {
+            var resposta = await fetch(API_URL + "/usuarios/redefinir-senha", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token: token, senha: senha })
+            });
+
+            var dados = await resposta.json();
+
+            if (!resposta.ok) {
+                alert(dados.erro || "Erro ao redefinir a senha.");
+                botao.disabled = false;
+                return;
+            }
+
+            alert(dados.mensagem);
+            window.location.href = "index.html";
+
+        } catch (erro) {
+            console.error("Erro:", erro);
+            alert("Não foi possível conectar ao servidor.");
+            botao.disabled = false;
+        }
+    }
+</script>
+
+</body>
+</html>

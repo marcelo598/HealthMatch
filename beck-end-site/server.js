@@ -1,8 +1,23 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const db = require('./db');
 
 const app = express();
+
+// Tabela dos pedidos de redefinição de senha (criada sozinha, se não existir)
+db.query(`
+    CREATE TABLE IF NOT EXISTS redefinicao_senha (
+        id SERIAL PRIMARY KEY,
+        id_usuario INTEGER NOT NULL,
+        token_hash TEXT NOT NULL,
+        expira_em TIMESTAMPTZ NOT NULL,
+        usado BOOLEAN NOT NULL DEFAULT FALSE,
+        criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )
+`)
+    .then(() => db.query('CREATE INDEX IF NOT EXISTS idx_redefinicao_token ON redefinicao_senha (token_hash)'))
+    .catch((erro) => console.log('Erro ao criar a tabela redefinicao_senha:', erro));
 
 app.use(cors());
 app.use(express.json());
