@@ -1,41 +1,32 @@
 const db = require('./db');
 
-exports.listarPlanos = (req, res) => {
-    db.query('SELECT * FROM planos', (erro, resultado) => {
-        if (erro) return res.status(500).json(erro);
-        res.json(resultado);
-    });
-};
+// Devolve os planos no mesmo formato que o home.html já usa:
+// { nome, operadora, coberturas, local, telefone, link, fonte, observacao,
+//   minimos: [10 valores], maximos: [10 valores] }
+exports.listarPlanos = async (req, res) => {
+    try {
+        const resultado = await db.query(`
+            SELECT
+                p.id_plano,
+                p.nome_plano AS nome,
+                p.operadora,
+                p.coberturas,
+                p.local,
+                p.telefone,
+                p.link,
+                p.fonte,
+                p.observacao,
+                json_agg(pp.preco_min ORDER BY pp.faixa_etaria) AS minimos,
+                json_agg(pp.preco_max ORDER BY pp.faixa_etaria) AS maximos
+            FROM planos p
+            JOIN precos_plano pp ON pp.id_plano = p.id_plano
+            GROUP BY p.id_plano
+            ORDER BY p.id_plano
+        `);
 
-exports.cadastrarPlano = (req, res) => {
-    const {
-        nome_plano,
-        tipo_plano,
-        cobertura_ambulatorial,
-        cobertura_hospitalar,
-        cobertura_urgencia,
-        preco_mensal,
-        carencia,
-        abrangencia_geografica
-    } = req.body;
-
-    const sql = `
-        INSERT INTO planos 
-        (nome_plano, tipo_plano, cobertura_ambulatorial, cobertura_hospitalar, cobertura_urgencia, preco_mensal, carencia, abrangencia_geografica)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-    `;
-
-    db.query(sql, [
-        nome_plano,
-        tipo_plano,
-        cobertura_ambulatorial,
-        cobertura_hospitalar,
-        cobertura_urgencia,
-        preco_mensal,
-        carencia,
-        abrangencia_geografica
-    ], (erro, resultado) => {
-        if (erro) return res.status(500).json(erro);
-        res.json('Plano cadastrado com sucesso');
-    });
+        res.json(resultado.rows);
+    } catch (erro) {
+        console.log('Erro ao listar planos:', erro);
+        res.status(500).json({ erro: 'Erro ao listar planos' });
+    }
 };

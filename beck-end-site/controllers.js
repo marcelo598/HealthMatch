@@ -1,367 +1,120 @@
+const bcrypt = require('bcrypt');
 const db = require('./db');
 
-
-
 // =========================
-// 👤 USUÁRIOS
+// CADASTRAR USUÁRIO
 // =========================
-
-// LISTAR TODOS OS USUÁRIOS
-exports.listarUsuarios = (req, res) => {
-
-    db.query(
-        'SELECT * FROM usuarios ORDER BY id_usuario',
-
-        (erro, resultado) => {
-
-            if (erro) {
-                console.log('Erro ao listar usuários:', erro);
-
-                return res.status(500).json({
-                    erro: 'Erro ao listar usuários'
-                });
-            }
-
-            res.json(resultado.rows);
-        }
-    );
-
-};
-
-
-
-// =========================
-// 📝 CADASTRAR USUÁRIO
-// =========================
-
-exports.cadastrarUsuario = (req, res) => {
-
-    const { nome, email, senha } = req.body;
+exports.cadastrarUsuario = async (req, res) => {
+    const { nome, senha, aceite_lgpd } = req.body;
+    const email = (req.body.email || '').trim().toLowerCase();
 
     if (!nome || !email || !senha) {
-
-        return res.status(400).json({
-            erro: 'Nome, email e senha são obrigatórios'
-        });
-
+        return res.status(400).json({ erro: 'Nome, email e senha são obrigatórios' });
     }
 
-    const verificarEmail = `
-        SELECT id_usuario
-        FROM usuarios
-        WHERE email = $1
-    `;
+    if (!aceite_lgpd) {
+        return res.status(400).json({ erro: 'É necessário aceitar os termos de privacidade' });
+    }
 
-    db.query(verificarEmail, [email], (erro, resultado) => {
-
-        if (erro) {
-
-            console.log('Erro ao verificar email:', erro);
-
-            return res.status(500).json({
-                erro: 'Erro ao verificar email'
-            });
-
-        }
-
-        if (resultado.rows.length > 0) {
-
-            return res.status(409).json({
-                erro: 'Este email já está cadastrado'
-            });
-
-        }
-
-        const sql = `
-            INSERT INTO usuarios (nome, email, senha)
-            VALUES ($1, $2, $3)
-            RETURNING id_usuario, nome, email
-        `;
-
-        db.query(
-            sql,
-            [nome, email, senha],
-
-            (erro, resultado) => {
-
-                if (erro) {
-
-                    console.log('Erro ao cadastrar usuário:', erro);
-
-                    return res.status(500).json({
-                        erro: 'Erro ao cadastrar usuário'
-                    });
-
-                }
-
-                res.status(201).json({
-
-                    mensagem: 'Usuário cadastrado com sucesso',
-
-                    usuario: resultado.rows[0]
-
-                });
-
-            }
+    try {
+        const existe = await db.query(
+            'SELECT 1 FROM usuarios WHERE email = $1',
+            [email]
         );
 
-    });
-
-};
-
-
-
-// =========================
-// 🔐 LOGIN
-// =========================
-
-exports.loginUsuario = (req, res) => {
-
-    const { email, senha } = req.body;
-
-    if (!email || !senha) {
-
-        return res.status(400).json({
-            erro: 'Email e senha são obrigatórios'
-        });
-
-    }
-
-    const sql = `
-        SELECT id_usuario, nome, email, senha
-        FROM usuarios
-        WHERE email = $1
-    `;
-
-    db.query(sql, [email], (erro, resultado) => {
-
-        if (erro) {
-
-            console.log('Erro ao realizar login:', erro);
-
-            return res.status(500).json({
-                erro: 'Erro ao realizar login'
-            });
-
+        if (existe.rows.length > 0) {
+            return res.status(409).json({ erro: 'Este email já está cadastrado' });
         }
 
+        // a senha nunca é salva pura: só o hash
+        const senhaHash = await bcrypt.hash(senha, 10);
+
+        const resultado = await db.query(
+            `INSERT INTO usuarios (nome, email, senha_hash, aceite_lgpd)
+             VALUES ($1, $2, $3, $4)
+             RETURNING id_usuario, nome, email`,
+            [nome, email, senhaHash, true]
+        );
+
+        res.status(201).json({
+            mensagem: 'Usuário cadastrado com sucesso',
+            usuario: resultado.rows[0]
+        });
+    } catch (erro) {
+        console.log('Erro ao cadastrar usuário:', erro);
+        res.status(500).json({ erro: 'Erro ao cadastrar usuário' });
+    }
+};
+
+// =========================
+// LOGIN
+// =========================
+exports.loginUsuario = async (req, res) => {
+    const { senha } = req.body;
+    const email = (req.body.email || '').trim().toLowerCase();
+
+    if (!email || !senha) {
+        return res.status(400).json({ erro: 'Email e senha são obrigatórios' });
+    }
+
+    try {
+        const resultado = await db.query(
+            'SELECT id_usuario, nome, email, senha_hash FROM usuarios WHERE email = $1',
+            [email]
+        );
+
+        // mesma mensagem para "email não existe" e "senha errada"
+        const erroLogin = { erro: 'E-mail ou senha incorretos.' };
+
         if (resultado.rows.length === 0) {
-
-            return res.status(401).json({
-                erro: 'E-mail ou senha incorretos.'
-            });
-
+            return res.status(401).json(erroLogin);
         }
 
         const usuario = resultado.rows[0];
+        const senhaOk = await bcrypt.compare(senha, usuario.senha_hash);
 
-        if (usuario.senha !== senha) {
-
-            return res.status(401).json({
-                erro: 'E-mail ou senha incorretos.'
-            });
-
+        if (!senhaOk) {
+            return res.status(401).json(erroLogin);
         }
 
         res.json({
-
             mensagem: 'Login realizado com sucesso',
-
             usuario: {
                 id_usuario: usuario.id_usuario,
                 nome: usuario.nome,
                 email: usuario.email
             }
-
         });
-
-    });
-
+    } catch (erro) {
+        console.log('Erro ao realizar login:', erro);
+        res.status(500).json({ erro: 'Erro ao realizar login' });
+    }
 };
 
-
-
 // =========================
-// 🔐 RECUPERAÇÃO DE SENHA
+// RECUPERAÇÃO DE SENHA
+// (por enquanto só confirma que o email existe)
 // =========================
-
-exports.recuperarSenha = (req, res) => {
-
-    const { email } = req.body;
+exports.recuperarSenha = async (req, res) => {
+    const email = (req.body.email || '').trim().toLowerCase();
 
     if (!email) {
-
-        return res.status(400).json({
-            erro: 'Email é obrigatório'
-        });
-
+        return res.status(400).json({ erro: 'Email é obrigatório' });
     }
 
-    const sql = `
-        SELECT id_usuario, nome, email
-        FROM usuarios
-        WHERE email = $1
-    `;
-
-    db.query(sql, [email], (erro, resultado) => {
-
-        if (erro) {
-
-            console.log('Erro ao buscar usuário:', erro);
-
-            return res.status(500).json({
-                erro: 'Erro ao buscar usuário'
-            });
-
-        }
+    try {
+        const resultado = await db.query(
+            'SELECT id_usuario FROM usuarios WHERE email = $1',
+            [email]
+        );
 
         if (resultado.rows.length === 0) {
-
-            return res.status(404).json({
-                erro: 'Email não encontrado'
-            });
-
+            return res.status(404).json({ erro: 'Email não encontrado' });
         }
 
-        res.json({
-
-            mensagem: 'Email encontrado. Agora podemos criar a nova senha.',
-
-            usuario: resultado.rows[0]
-
-        });
-
-    });
-
-};
-
-
-
-// =========================
-// 🏥 CONSULTAS
-// =========================
-
-// LISTAR TODAS AS CONSULTAS
-
-exports.listarConsultas = (req, res) => {
-
-    db.query(
-        'SELECT * FROM consultas',
-
-        (erro, resultado) => {
-
-            if (erro) {
-
-                console.log('Erro ao listar consultas:', erro);
-
-                return res.status(500).json({
-                    erro: 'Erro ao listar consultas'
-                });
-
-            }
-
-            res.json(resultado.rows);
-
-        }
-    );
-
-};
-
-
-
-// =========================
-// 👤 LISTAR CONSULTAS POR USUÁRIO
-// =========================
-
-exports.listarConsultasPorUsuario = (req, res) => {
-
-    const { id } = req.params;
-
-    db.query(
-        'SELECT * FROM consultas WHERE usuario_id = $1',
-
-        [id],
-
-        (erro, resultado) => {
-
-            if (erro) {
-
-                console.log(
-                    'Erro ao listar consultas do usuário:',
-                    erro
-                );
-
-                return res.status(500).json({
-                    erro: 'Erro ao listar consultas do usuário'
-                });
-
-            }
-
-            res.json(resultado.rows);
-
-        }
-    );
-
-};
-
-
-
-// =========================
-// 📅 CADASTRAR CONSULTA
-// =========================
-
-exports.cadastrarConsulta = (req, res) => {
-
-    const {
-        usuario_id,
-        medico,
-        especialidade,
-        data
-    } = req.body;
-
-    if (!usuario_id || !medico || !especialidade || !data) {
-
-        return res.status(400).json({
-            erro: 'Todos os campos da consulta são obrigatórios'
-        });
-
+        res.json({ mensagem: 'Email encontrado. Agora podemos criar a nova senha.' });
+    } catch (erro) {
+        console.log('Erro ao buscar usuário:', erro);
+        res.status(500).json({ erro: 'Erro ao buscar usuário' });
     }
-
-    const sql = `
-        INSERT INTO consultas
-        (usuario_id, medico, especialidade, data)
-        VALUES ($1, $2, $3, $4)
-        RETURNING *
-    `;
-
-    db.query(
-        sql,
-        [usuario_id, medico, especialidade, data],
-
-        (erro, resultado) => {
-
-            if (erro) {
-
-                console.log(
-                    'Erro ao cadastrar consulta:',
-                    erro
-                );
-
-                return res.status(500).json({
-                    erro: 'Erro ao cadastrar consulta'
-                });
-
-            }
-
-            res.status(201).json({
-
-                mensagem: 'Consulta cadastrada com sucesso',
-
-                consulta: resultado.rows[0]
-
-            });
-
-        }
-    );
-
 };

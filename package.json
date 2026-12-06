@@ -2,18 +2,21 @@
   "name": "healthmatch",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "beck-end-site/server.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node beck-end-site/server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
+    "bcrypt": "^6.0.0",
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "mysql2": "^3.22.3",
     "pg": "^8.23.1"
   }
 }

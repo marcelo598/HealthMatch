@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>HealthMatch | Login & Cadastro</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --verde: #0f4d3a;
+            --verde-escuro: #0a3a2c;
+            --verde-fundo: #03281e;
+            --menta: #d9eedf;
+            --creme: #faf7ef;
+            --creme-claro: #fefdf9;
+            --laranja: #e2844c;
+            --pessego: #fde6d3;
+            --texto: #10261f;
+            --suave: #5b6b64;
+            --borda: #e4ddd0;
+            --serif: "Fraunces", Georgia, "Times New Roman", serif;
+            --sans: "Figtree", "Segoe UI", Arial, sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: var(--sans);
+            margin: 0;
+            color: var(--texto);
+            background: var(--creme);
+        }
+
+        .icone { width: 1em; height: 1em; flex: none; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+        .hidden { display: none !important; }
+
+        /* ---------- LAYOUT EM DUAS COLUNAS ---------- */
+        .pagina {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            min-height: 100vh;
+        }
+
+        /* ---------- LADO ESQUERDO ---------- */
+        .lado-imagem {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 36px 44px;
+            color: #fff;
+            overflow: hidden;
+            background:
+                linear-gradient(180deg, rgba(3,40,30,0.55) 0%, rgba(3,40,30,0.80) 55%, rgba(3,40,30,0.96) 100%),
+                linear-gradient(rgba(10,58,44,0.55), rgba(10,58,44,0.55)),
+                url("familialoveble.jpg") center / cover no-repeat,
+                var(--verde-fundo);
+        }
+
+        .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; align-self: flex-start; }
+        .logo-icone {
+            width: 38px; height: 38px; border-radius: 50%;
+            background: var(--creme); color: var(--verde);
+            display: flex; align-items: center; justify-content: center; font-size: 22px;
+        }
+        .logo-texto { font-family: var(--serif); font-size: 1.4rem; font-weight: 600; color: var(--creme); }
+        .logo-texto span { color: var(--laranja); }
+
+        .lado-imagem h1 {
+            font-family: var(--serif);
+            font-weight: 500;
+            font-size: clamp(2.2rem, 3.6vw, 3.4rem);
+            line-height: 1.1;
+            letter-spacing: -0.015em;
+            margin: 0 0 18px;
+            color: var(--creme);
+            max-width: 480px;
+        }
+        .lado-imagem h1 em { color: var(--laranja); font-style: italic; }
+
+        .lado-imagem p {
+            margin: 0 0 22px;
+            font-size: 1.02rem;
+            line-height: 1.55;
+            color: rgba(250,247,239,0.82);
+            max-width: 400px;
+        }
+
+        .selo {
+            display: inline-flex; align-items: center; gap: 8px;
+            padding: 10px 16px; border-radius: 999px;
+            background: rgba(255,255,255,0.10);
+            font-size: 0.88rem; color: rgba(250,247,239,0.92);
+        }
+        .selo .icone { color: var(--laranja); font-size: 16px; }
+
+        /* ---------- LADO DIREITO ---------- */
+        .lado-form {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 32px;
+            background:
+                radial-gradient(ellipse at top left, var(--menta) 0%, rgba(217,238,223,0) 45%),
+                radial-gradient(ellipse at top right, var(--pessego) 0%, rgba(253,230,211,0) 40%),
+                var(--creme);
+        }
+
+        .form-wrap { width: 100%; max-width: 448px; }
+
+        .voltar {
+            display: inline-flex; align-items: center; gap: 8px;
+            color: var(--suave); text-decoration: none; font-size: 0.9rem;
+            margin-bottom: 26px;
+        }
+        .voltar:hover { color: var(--verde); }
+
+        /* ABAS */
+        .abas {
+            display: grid; grid-template-columns: 1fr 1fr;
+            padding: 4px; margin-bottom: 30px;
+            background: var(--creme-claro);
+            border: 1px solid var(--borda);
+            border-radius: 999px;
+        }
+        .abas button {
+            width: auto; margin: 0; padding: 12px 0;
+            border: none; border-radius: 999px; background: transparent;
+            font-family: var(--sans); font-size: 0.92rem; font-weight: 600;
+            color: var(--suave); cursor: pointer; box-shadow: none;
+            transition: background .2s, color .2s;
+        }
+        .abas button.ativa {
+            background: var(--verde); color: #fff;
+            box-shadow: 0 4px 12px rgba(15,77,58,0.25);
+        }
+        .abas button:not(.ativa):hover { background: transparent; color: var(--verde); }
+
+        h2 {
+            font-family: var(--serif);
+            font-weight: 500;
+            font-size: 2.3rem;
+            line-height: 1.1;
+            letter-spacing: -0.015em;
+            margin: 0 0 8px;
+            color: var(--texto);
+            text-align: left;
+        }
+        .subtitulo { margin: 0 0 26px; color: var(--suave); font-size: 0.98rem; }
+
+        label {
+            display: block;
+            margin-top: 18px;
+            font-size: 0.88rem;
+            font-weight: 500;
+            color: var(--texto);
+        }
+
+        .linha-label { display: flex; justify-content: space-between; align-items: baseline; margin-top: 18px; }
+        .linha-label label { margin-top: 0; }
+        .linha-label a { color: var(--verde); font-size: 0.88rem; font-weight: 500; text-decoration: none; cursor: pointer; }
+        .linha-label a:hover { text-decoration: underline; }
+
+        input[type="text"], input[type="email"], input[type="password"] {
+            width: 100%;
+            margin-top: 6px;
+            padding: 14px 18px;
+            border: 1px solid var(--borda);
+            border-radius: 999px;
+            background: var(--creme-claro);
+            font-family: var(--sans);
+            font-size: 0.95rem;
+            color: var(--texto);
+            box-shadow: 0 2px 6px rgba(16,38,31,0.06);
+            transition: border-color .2s, box-shadow .2s;
+        }
+        input::placeholder { color: #8a9690; }
+        input:focus {
+            outline: none;
+            border-color: var(--verde);
+            box-shadow: 0 0 0 3px rgba(15,77,58,0.15);
+        }
+
+        .duas-colunas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+
+        .btn-principal {
+            width: 100%;
+            margin-top: 24px;
+            padding: 16px 24px;
+            border: none;
+            border-radius: 999px;
+            background: var(--verde);
+            color: #fff;
+            font-family: var(--sans);
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 10px 22px rgba(15,77,58,0.28);
+            transition: background .2s, transform .15s;
+        }
+        .btn-principal:hover { background: var(--verde-escuro); transform: translateY(-1px); }
+
+        .toggle { text-align: center; margin-top: 18px; font-size: 0.9rem; color: var(--suave); }
+        .toggle a { color: var(--verde); cursor: pointer; text-decoration: none; font-weight: 700; }
+        .toggle a:hover { text-decoration: underline; }
+
+        /* ACEITE LGPD */
+        .lgpd {
+            margin-top: 20px;
+            padding: 16px 18px;
+            background: var(--creme-claro);
+            border: 1px solid var(--borda);
+            border-radius: 18px;
+        }
+        .lgpd label {
+            display: flex; align-items: flex-start; gap: 12px;
+            margin: 0; font-size: 0.86rem; font-weight: 400; line-height: 1.5; color: var(--suave);
+            cursor: pointer;
+        }
+        .lgpd .texto { display: block; }
+        .lgpd input[type="checkbox"] {
+            appearance: none; -webkit-appearance: none;
+            width: 20px; height: 20px; margin: 2px 0 0; flex: none;
+            border: 1.5px solid var(--verde); border-radius: 50%;
+            background: var(--creme-claro); cursor: pointer;
+            display: grid; place-content: center;
+        }
+        .lgpd input[type="checkbox"]::after {
+            content: ""; width: 10px; height: 10px; border-radius: 50%;
+            background: var(--verde); transform: scale(0); transition: transform .15s;
+        }
+        .lgpd input[type="checkbox"]:checked::after { transform: scale(1); }
+        .lgpd a { color: var(--verde); font-weight: 700; cursor: pointer; text-decoration: none; }
+        .lgpd a:hover { text-decoration: underline; }
+
+        /* ---------- MODAL ---------- */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            inset: 0;
+            background: rgba(3,40,30,0.65);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+        .modal-content {
+            background: var(--creme-claro);
+            width: 100%;
+            max-width: 600px;
+            max-height: 82vh;
+            overflow-y: auto;
+            padding: 28px;
+            border-radius: 20px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.35);
+        }
+        .modal-content h2 { font-size: 1.7rem; margin-top: 0; }
+        .modal-content h3 { font-family: var(--serif); font-weight: 500; font-size: 1.1rem; color: var(--verde); margin: 22px 0 6px; }
+        .modal-content p { font-size: 0.92rem; line-height: 1.65; color: #3d4d46; margin: 0; }
+        .fechar { float: right; font-size: 28px; line-height: 1; cursor: pointer; color: var(--suave); }
+        .fechar:hover { color: var(--texto); }
+
+        /* ---------- RESPONSIVO ---------- */
+        @media (max-width: 900px) {
+            .pagina { grid-template-columns: 1fr; }
+            .lado-imagem {
+                position: relative; height: auto; min-height: 0;
+                padding: 24px 24px 28px; gap: 22px;
+            }
+            .lado-imagem h1 { font-size: 1.9rem; margin-bottom: 10px; }
+            .lado-imagem p, .selo { display: none; }
+            .lado-form { padding: 28px 20px 40px; align-items: flex-start; }
+            h2 { font-size: 2rem; }
+        }
+
+        @media (max-width: 420px) {
+            .duas-colunas { grid-template-columns: 1fr; gap: 0; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="pagina">
+
+    <!-- LADO ESQUERDO -->
+    <aside class="lado-imagem">
+        <a class="logo" href="home.html">
+            <span class="logo-icone"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></svg></span>
+            <span class="logo-texto">Health<span>Match</span></span>
+        </a>
+
+        <div>
+            <h1>Cuidar da saúde começa por <em>escolher bem.</em></h1>
+            <p>Compare planos de saúde e encontre o que cabe no seu orçamento.</p>
+            <span class="selo"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg> Seus dados protegidos conforme a LGPD</span>
+        </div>
+    </aside>
+
+    <!-- LADO DIREITO -->
+    <main class="lado-form">
+        <div class="form-wrap">
+
+            <a class="voltar" href="home.html"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg> Voltar ao início</a>
+
+            <!-- ABAS -->
+            <div class="abas" id="abas">
+                <button type="button" id="abaLogin" class="ativa" onclick="mostrarLogin()">Entrar</button>
+                <button type="button" id="abaCadastro" onclick="mostrarCadastro()">Cadastrar</button>
+            </div>
+
+            <!-- LOGIN -->
+            <div id="login">
+
+                <h2>Bem-vindo de volta</h2>
+                <p class="subtitulo">Entre na sua conta HealthMatch.</p>
+
+                <label for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" placeholder="Digite seu email">
+
+                <div class="linha-label">
+                    <label for="loginSenha">Senha</label>
+                    <a onclick="mostrarRecuperacao()">Esqueci minha senha</a>
+                </div>
+                <input type="password" id="loginSenha" placeholder="Digite sua senha">
+
+                <button type="button" class="btn-principal" onclick="login()">Entrar</button>
+
+                <div class="toggle">
+                    Não tem conta?
+                    <a onclick="mostrarCadastro()">Cadastre-se</a>
+                </div>
+
+            </div>
+
+            <!-- RECUPERAÇÃO DE SENHA -->
+            <div id="recuperacao" class="hidden">
+
+                <h2>Recuperar senha</h2>
+                <p class="subtitulo">Informe seu email para recuperar o acesso.</p>
+
+                <label for="emailRecuperacao">Email</label>
+                <input type="email" id="emailRecuperacao" placeholder="Digite seu email">
+
+                <button type="button" class="btn-principal" onclick="recuperarSenha()">Recuperar senha</button>
+
+                <div class="toggle">
+                    Lembrou sua senha?
+                    <a onclick="mostrarLogin()">Voltar para o login</a>
+                </div>
+
+            </div>
+
+            <!-- CADASTRO -->
+            <div id="cadastro" class="hidden">
+
+                <h2>Crie sua conta</h2>
+                <p class="subtitulo">É grátis e leva menos de um minuto.</p>
+
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" placeholder="Digite seu nome">
+
+                <label for="email">Email</label>
+                <input type="email" id="email" placeholder="Digite seu email">
+
+                <div class="duas-colunas">
+                    <div>
+                        <label for="senha">Senha</label>
+                        <input type="password" id="senha" placeholder="Crie uma senha">
+                    </div>
+                    <div>
+                        <label for="confirmarSenha">Confirmar senha</label>
+                        <input type="password" id="confirmarSenha" placeholder="Confirme a senha">
+                    </div>
+                </div>
+
+                <!-- ACEITE LGPD -->
+                <div class="lgpd">
+                    <label>
+                        <input type="checkbox" id="aceiteLGPD">
+                        <span class="texto">
+                            Li e concordo com os
+                            <a onclick="abrirTermos(); event.preventDefault();">Termos de Privacidade, Segurança e LGPD</a>
+                            do HealthMatch.
+                        </span>
+                    </label>
+                </div>
+
+                <button type="button" class="btn-principal" onclick="cadastrar()">Cadastrar</button>
+
+                <div class="toggle">
+                    Já tem conta?
+                    <a onclick="mostrarLogin()">Fazer login</a>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+</div>
+
+
+<!-- MODAL DOS TERMOS -->
+
+<div id="modalTermos" class="modal">
+
+    <div class="modal-content">
+
+        <span class="fechar" onclick="fecharTermos()">&times;</span>
+
+        <h2>Termos de Privacidade e Segurança</h2>
+
+        <h3>1. Sobre o HealthMatch</h3>
+
+        <p>
+            O HealthMatch é uma plataforma desenvolvida para auxiliar
+            usuários na comparação e escolha de planos de saúde de acordo
+            com suas necessidades e preferências.
+        </p>
+
+
+        <h3>2. Proteção de Dados – LGPD</h3>
+
+        <p>
+            O HealthMatch respeita a Lei Geral de Proteção de Dados
+            Pessoais (Lei nº 13.709/2018 – LGPD) e busca garantir a
+            privacidade, a segurança e o tratamento adequado dos dados
+            pessoais dos usuários.
+        </p>
+
+
+        <h3>3. Dados coletados</h3>
+
+        <p>
+            Durante o cadastro, poderão ser coletados dados como nome,
+            endereço de e-mail e senha. Dependendo das funcionalidades
+            utilizadas na plataforma, outros dados poderão ser solicitados
+            para possibilitar a utilização dos serviços.
+        </p>
+
+
+        <h3>4. Finalidade do tratamento</h3>
+
+        <p>
+            Os dados pessoais poderão ser utilizados para criação e
+            gerenciamento da conta, autenticação do usuário, funcionamento
+            da plataforma, personalização de recomendações e melhoria dos
+            serviços oferecidos pelo HealthMatch.
+        </p>
+
+
+        <h3>5. Segurança das informações</h3>
+
+        <p>
+            O HealthMatch adota medidas técnicas e organizacionais
+            destinadas a proteger os dados pessoais contra acessos não
+            autorizados, perda, alteração, divulgação ou destruição
+            indevida.
+        </p>
+
+
+        <h3>6. Compartilhamento de dados</h3>
+
+        <p>
+            Os dados pessoais não deverão ser compartilhados com terceiros
+            de forma incompatível com as finalidades informadas ao usuário,
+            salvo quando necessário para o funcionamento dos serviços,
+            cumprimento de obrigação legal ou mediante autorização
+            adequada.
+        </p>
+
+
+        <h3>7. Direitos do usuário</h3>
+
+        <p>
+            Nos termos da LGPD, o usuário possui direitos relacionados aos
+            seus dados pessoais, incluindo a possibilidade de solicitar
+            informações sobre o tratamento de seus dados, correção de
+            informações incorretas e, quando aplicável, eliminação ou
+            revogação do consentimento.
+        </p>
+
+
+        <h3>8. Senhas e acesso à conta</h3>
+
+        <p>
+            O usuário é responsável por manter sua senha em segurança e não
+            compartilhá-la com outras pessoas. O HealthMatch não solicita
+            que o usuário informe sua senha por mensagens ou outros meios
+            não oficiais.
+        </p>
+
+
+        <h3>9. Cookies e tecnologias semelhantes</h3>
+
+        <p>
+            A plataforma poderá utilizar cookies e tecnologias semelhantes
+            para melhorar a experiência do usuário, manter sessões de
+            acesso e obter informações necessárias ao funcionamento do
+            sistema.
+        </p>
+
+
+        <h3>10. Consentimento</h3>
+
+        <p>
+            Ao marcar a opção de concordância durante o cadastro, o usuário
+            declara que leu e compreendeu os presentes Termos de Privacidade,
+            Segurança e LGPD e concorda com o tratamento de seus dados nas
+            condições apresentadas.
+        </p>
+
+
+        <h3>11. Atualizações</h3>
+
+        <p>
+            Estes termos poderão ser atualizados para refletir mudanças na
+            plataforma, na legislação ou nas práticas de proteção de dados.
+            Quando necessário, o usuário será informado sobre alterações
+            relevantes.
+        </p>
+
+
+        <h3>12. Contato</h3>
+
+        <p>
+            Caso o usuário tenha dúvidas sobre privacidade, segurança ou
+            tratamento de dados pessoais, poderá entrar em contato com a
+            equipe responsável pelo HealthMatch através dos canais oficiais
+            disponibilizados pela plataforma.
+        </p>
+
+    </div>
+
+</div>
+
+
+<script>
+function mostrar(secao) {
+        ['login', 'cadastro', 'recuperacao'].forEach(function (id) {
+            document.getElementById(id).classList.toggle('hidden', id !== secao);
+        });
+
+        var abas = document.getElementById('abas');
+        abas.classList.toggle('hidden', secao === 'recuperacao');
+        document.getElementById('abaLogin').classList.toggle('ativa', secao === 'login');
+        document.getElementById('abaCadastro').classList.toggle('ativa', secao === 'cadastro');
+        window.scrollTo(0, 0);
+    }
+
+    function mostrarCadastro()   { mostrar('cadastro'); }
+    function mostrarLogin()      { mostrar('login'); }
+    function mostrarRecuperacao(){ mostrar('recuperacao'); }
+
+
+    /* ABRIR TERMOS */
+
+    function abrirTermos() {
+        document.getElementById('modalTermos').style.display = 'flex';
+    }
+
+
+    /* FECHAR TERMOS */
+
+    function fecharTermos() {
+        document.getElementById('modalTermos').style.display = 'none';
+    }
+
+
+    /* CADASTRO */
+
+async function cadastrar() {
+    const nome = document.getElementById("nome").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const senha = document.getElementById("senha").value;
+    const confirmarSenha = document.getElementById("confirmarSenha").value;
+    const aceiteLGPD = document.getElementById("aceiteLGPD").checked;
+
+    // Verifica se todos os campos foram preenchidos
+    if (!nome || !email || !senha || !confirmarSenha) {
+        alert("Preencha todos os campos.");
+        return;
+    }
+
+    // Verifica se as senhas são iguais
+    if (senha !== confirmarSenha) {
+        alert("As senhas não coincidem.");
+        return;
+    }
+
+    // Verifica o aceite da LGPD
+    if (!aceiteLGPD) {
+        alert("Você precisa aceitar os termos de privacidade.");
+        return;
+    }
+
+    try {
+        const resposta = await fetch("http://localhost:3000/usuarios", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                nome: nome,
+                email: email,
+                senha: senha,
+                aceite_lgpd: true
+            })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(dados.erro || "Erro ao realizar cadastro.");
+            return;
+        }
+
+        alert("Cadastro realizado com sucesso!");
+
+        // Limpa os campos
+        document.getElementById("nome").value = "";
+        document.getElementById("email").value = "";
+        document.getElementById("senha").value = "";
+        document.getElementById("confirmarSenha").value = "";
+        document.getElementById("aceiteLGPD").checked = false;
+
+        // Volta para a tela de login
+        mostrarLogin();
+
+    } catch (erro) {
+        console.error("Erro:", erro);
+        alert("Não foi possível conectar ao servidor.");
+    }
+}
+
+
+    /* LOGIN */
+
+   async function login() {
+    const email = document.getElementById("loginEmail").value.trim();
+    const senha = document.getElementById("loginSenha").value;
+
+    if (!email || !senha) {
+        alert("Preencha o e-mail e a senha.");
+        return;
+    }
+
+    try {
+        const resposta = await fetch("http://localhost:3000/usuarios/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ email: email, senha: senha })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(dados.erro || "E-mail ou senha incorretos.");
+            return;
+        }
+
+        const usuario = dados.usuario;
+
+        alert("Login realizado com sucesso!");
+
+        // Guarda o ID do usuário para usar posteriormente
+        localStorage.setItem("id_usuario", usuario.id_usuario);
+        localStorage.setItem("nome_usuario", usuario.nome);
+        localStorage.setItem("email_usuario", usuario.email);
+
+        // Verifica se existe um plano escolhido na URL
+        const params = new URLSearchParams(window.location.search);
+        const plano = params.get("plano");
+
+        if (plano === "A") {
+            window.location.href = "agendarA.html";
+        } else if (plano === "B") {
+            window.location.href = "agendarB.html";
+        } else if (plano === "C") {
+            window.location.href = "agendarC.html";
+        } else {
+            window.location.href = "home.html";
+        }
+
+    } catch (erro) {
+        console.error("Erro:", erro);
+        alert("Não foi possível conectar ao servidor.");
+    }
+}
+
+async function recuperarSenha() {
+    const email = document.getElementById("emailRecuperacao").value.trim();
+
+    if (!email) {
+        alert("Digite seu email.");
+        return;
+    }
+
+    try {
+        const resposta = await fetch("http://localhost:3000/usuarios/recuperar-senha", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email
+            })
+        });
+
+        const dados = await resposta.json();
+
+        if (!resposta.ok) {
+            alert(dados.erro || "Erro ao recuperar senha.");
+            return;
+        }
+
+        alert(dados.mensagem);
+
+    } catch (erro) {
+        console.error("Erro:", erro);
+        alert("Não foi possível conectar ao servidor.");
+    }
+}
+
+
+    /* FECHAR MODAL CLICANDO FORA */
+
+    window.onclick = function(event) {
+
+        const modal = document.getElementById('modalTermos');
+
+        if (event.target === modal) {
+
+            modal.style.display = 'none';
+
+        }
+
+    }
+</script>
+
+</body>
+</html>
