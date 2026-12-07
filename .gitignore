@@ -2,3 +2,6 @@ node_modules/
 .vscode/
 .env
 banco/
+!banco/
+banco/*
+!banco/healthmatch_publico.sql
